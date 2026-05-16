@@ -8,6 +8,7 @@ from booking import (
     calculate_tax,
     get_price_category,
     format_booking_summary,
+    calculate_final_price,
 )
 
 
@@ -85,3 +86,41 @@ def test_calculate_tax_unknown_country_raises():
     """Unknown country must raise ValueError."""
     with pytest.raises(ValueError):
         calculate_tax(500, "mars")
+
+
+# ── Tests for calculate_final_price ───────────────────────────────────────────
+
+def test_calculate_final_price_happy_path():
+    """$100/night, 3 nights, 2 guests, January, France.
+
+    Calculation:
+    - Base total: 100 * 3 * 2 = $600
+    - After 15% January discount: $600 * 0.85 = $510
+    - With 20% France tax: $510 + ($510 * 0.20) = $510 + $102 = $612
+    """
+    result = calculate_final_price(100, 3, 2, 1, "france")
+    assert result == 612.0
+
+
+def test_calculate_final_price_zero_nights_raises():
+    """nights=0 must raise ValueError."""
+    with pytest.raises(ValueError):
+        calculate_final_price(100, 0, 2, 6, "japan")
+
+
+def test_calculate_final_price_zero_guests_raises():
+    """guests=0 must raise ValueError."""
+    with pytest.raises(ValueError):
+        calculate_final_price(100, 3, 0, 6, "japan")
+
+
+def test_calculate_final_price_invalid_month_raises():
+    """month=13 must raise ValueError."""
+    with pytest.raises(ValueError):
+        calculate_final_price(100, 3, 2, 13, "japan")
+
+
+def test_calculate_final_price_invalid_country_raises():
+    """Unknown country must raise ValueError."""
+    with pytest.raises(ValueError):
+        calculate_final_price(100, 3, 2, 6, "mars")
